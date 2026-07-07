@@ -14,6 +14,7 @@ var EX,
   readDataFile = require('read-data-file'),
   relPath = require('absdir')(module, '.'),
   resolvePath = require('path').resolve,
+  splitOnce = require('split-string-or-buffer-once-pmb'),
   // ==ENDOF== Sorted part of our dependencies
   browserify = require('browserify');
 
@@ -98,6 +99,10 @@ EX = function esbrowserify(opt) {
   pr = pr.then(String);
   pr = pr.then(installFxGetter('StringifiedCode'));
   pr = pr.then(opt.onAfterStringifyCode);
+
+  if (!opt.sourceMap) { pr = pr.then(EX.discardSourceMap); } /*
+    sourceMap is discarded by default because it might leak dev machine paths,
+    which may be a security and/or privacy concern. */
 
   ifArg(opt.saveAs, function maybeSave(saveAs) {
     saveAs = resolvePath(srcAbs, '..', saveAs);
@@ -185,6 +190,11 @@ EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
   var pr = promisedFs.writeFile(destPath, code, { encoding: 'UTF-8' });
   if (dbgLv >= 1) { pr = pr.then(logDone); }
   return pr;
+};
+
+
+EX.discardSourceMap = function discardSourceMap(code) {
+  return splitOnce.last('\n//# sourceMappingURL=data:', code)[0];
 };
 
 

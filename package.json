@@ -1,5 +1,5 @@
 { "name": "esbrowserify-pmb",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Easily browserify ES modules. Think esmod-pmb/nodemjs but for browserify.",
   "keywords": ["browserify", "esm"],
 
@@ -39,6 +39,7 @@
     "nofs": "^0.12.3",
     "pify": "^5.0.0",
     "read-data-file": "^2.1.3",
+    "split-string-or-buffer-once-pmb": "^1.0.2",
     "uglifyify": "^5.0.2"
   },
   "devDependencies": {
