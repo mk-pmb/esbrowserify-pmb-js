@@ -41,6 +41,7 @@ EX = function esbrowserify(opt) {
     transform: [].concat(opt.earlyTransform, [
       ['aliasify', Object.assign(EX.defaultAliasifyOpt, opt.aliasify)],
       ['babelify', babOpt],
+      ['browserify-css'],
       ['envify', Object.assign(EX.defaultEnvifyVars, opt.envify)],
       'brfs',
     ]).filter(Boolean),

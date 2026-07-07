@@ -7,6 +7,7 @@ require('@babel/preset-env');
 require('aliasify');
 require('babelify');
 require('brfs');
+require('browserify-css');
 require('browser-resolve');
 require('envify');
 require('esmify');
