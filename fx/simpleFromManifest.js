@@ -51,5 +51,6 @@ const EX = function simpleFromManifest(rqr, userOpt) {
 
 
 
+if (require.main === module) { EX(); }
 
 module.exports = EX;
