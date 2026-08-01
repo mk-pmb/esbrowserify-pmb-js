@@ -11,7 +11,6 @@ var EX,
   mergeOpt = require('merge-options'),
   promisedFs = require('nofs'),
   promisify = require('pify'),
-  readDataFile = require('read-data-file'),
   relPath = require('absdir')(module, '.'),
   resolvePath = require('path').resolve,
   splitOnce = require('split-string-or-buffer-once-pmb'),
@@ -76,7 +75,7 @@ EX = function esbrowserify(opt) {
   pr = Promise.resolve();
 
   if (fileBaseName(srcAbs) === 'package.json') {
-    pr = pr.then(readDataFile.bind(null, srcAbs));
+    pr = pr.then(promisedFs.readFile.bind(null, srcAbs)).then(JSON.parse);
     pr = pr.then(function addDeps(pkgManif) {
       function addOneDep(dep) { brOpt.require.push(dep); }
       Object.keys(pkgManif.dependencies || false).sort().forEach(addOneDep);
