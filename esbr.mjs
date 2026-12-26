@@ -131,44 +131,44 @@ const EX = function esbrowserify(opt) {
 };
 
 
-(function temporaryIifeToJustifyIndent() {
-  EX.pkgName = pkgMeta.name;
-  EX.esbrDir = relPath('.');
-  EX.stubsDir = relPath('./fx/stubs');
+Object.assign(EX, {
+  pkgName: pkgMeta.name,
+  esbrDir: relPath('.'),
+  stubsDir: relPath('./fx/stubs'),
 
-  EX.defaultBabelifyPresets = [
+  defaultBabelifyPresets: [
     '@babel/preset-env',
-  ];
+  ],
 
 
-  EX.defaultMinifier = ['uglifyify', { global: true }];
+  defaultMinifier: ['uglifyify', { global: true }],
 
 
-  EX.defaultEnvifyVars = (function defaultEnvifyVars() {
+  defaultEnvifyVars: (function defaultEnvifyVars() {
     const v = {};
     const usc = '_';
     v[usc] = 'purge';
     return v;
-  }());
+  }()),
 
 
-  EX.defaultAliasifyOpt = (function decideDefaultAliasifyOpt() {
+  defaultAliasifyOpt: (function decideDefaultAliasifyOpt() {
     const ali = {};
     const rpl = {};
     return { aliases: ali, replacements: rpl, verbose: false };
-  }());
+  }()),
 
 
-  EX.resolveTransform = function reso(x) {
+  resolveTransform: function reso(x) {
     if (isStr(x)) { return resolveModulePath(x); }
     if (Array.isArray(x) && (x.length >= 1)) {
       return [reso(x[0])].concat(x.slice(1));
     }
     return x;
-  };
+  },
 
 
-  EX.promisingBrowserify = promisify(function startBundling(brOpt, opt, next) {
+  promisingBrowserify: promisify(function startBundling(brOpt, opt, next) {
     const brfy = browserify(jsonDeepCopy(brOpt)); /*
       Deep-copy because browserify seems (@2023-04-15) to modify the config
       inplace in a way that creates loops. */
@@ -188,10 +188,10 @@ const EX = function esbrowserify(opt) {
         so let's use setImmediate to break free: */
       setImmediate(function uncaught() { return next(err, data); });
     });
-  });
+  }),
 
 
-  EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
+  saveBundleAs(dbgLv, destPath, code) {
     if (dbgLv >= 1) {
       console.info('Write %s bytes to: %s', code.length, destPath);
     }
@@ -199,12 +199,12 @@ const EX = function esbrowserify(opt) {
     let pr = fsPr.writeFile(destPath, code, { encoding: 'UTF-8' });
     if (dbgLv >= 1) { pr = pr.then(logDone); }
     return pr;
-  };
+  },
 
 
-  EX.discardSourceMap = function discardSourceMap(code) {
+  discardSourceMap(code) {
     return splitOnce.last('\n//# sourceMappingURL=data:', code)[0];
-  };
+  },
 
 
 
@@ -221,7 +221,7 @@ const EX = function esbrowserify(opt) {
 
 
 
-}());
+});
 
 
 
