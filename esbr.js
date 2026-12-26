@@ -1,21 +1,20 @@
-﻿/*jslint indent: 2, maxlen: 80, continue: false, unparam: false, node: true */
-/* -*- tab-width: 2 -*- */
-/*global Promise: true */
-'use strict';
+﻿'use strict';
 
-var EX,
-  // ==BEGIN== Sorted part of our dependencies
-  fileBaseName = require('path').basename,
-  isStr = require('is-string'),
-  loMapValues = require('lodash.mapvalues'),
-  mergeOpt = require('merge-options'),
-  fsPr = require('fs/promises'),
-  promisify = require('pify'),
-  relPath = require('absdir')(module, '.'),
-  resolvePath = require('path').resolve,
-  splitOnce = require('split-string-or-buffer-once-pmb'),
-  // ==ENDOF== Sorted part of our dependencies
-  browserify = require('browserify');
+const fsPr = require('fs/promises');
+const pathLib = require('path');
+
+const absDir = require('absdir');
+const browserify = require('browserify');
+const isStr = require('is-string');
+const loMapValues = require('lodash.mapvalues');
+const mergeOpt = require('merge-options');
+const promisify = require('pify');
+const splitOnce = require('split-string-or-buffer-once-pmb');
+
+const pkgMeta = require('./package.json');
+
+
+const relPath = absDir('import.meta', '.'); // :TODO:
 
 
 function fail(why) { throw new Error(why); }
@@ -23,15 +22,15 @@ function ifArg(x, f) { return x && f(x); }
 function jsonDeepCopy(orig) { return JSON.parse(JSON.stringify(orig)); }
 
 
-EX = function esbrowserify(opt) {
-  var brOpt, babOpt, pr, fx = {}, dbgLv = (+opt.verbosity || 0),
-    minify = opt.minify,
-    srcAbs = resolvePath(String(opt.srcAbs || ''));
+const EX = function esbrowserify(opt) {
+  const dbgLv = (+opt.verbosity || 0);
+  const srcAbs = pathLib.resolve(String(opt.srcAbs || ''));
   if (dbgLv >= 1) { console.info('Gonna esbrowserify: %s', srcAbs); }
-  babOpt = {
+
+  const babOpt = {
     presets: EX.defaultBabelifyPresets.map(require.resolve),
   };
-  brOpt = mergeOpt({
+  let brOpt = mergeOpt({
     sourceType: 'module',
     extensions: ['.mjs', '.jsm', '.js'],
     debug: true,
@@ -49,14 +48,17 @@ EX = function esbrowserify(opt) {
     require: [].concat(opt.extraPkg).filter(Boolean),
   }, opt.brOpt);
 
+  const fx = {};
   function installFxGetter(name, value) {
     return function installer(x) {
-      if (value === undefined) { value = x; }
-      fx['get' + name] = function get() { return value; };
+      let v = value;
+      if (v === undefined) { v = x; }
+      fx['get' + name] = function get() { return v; };
       return x;
     };
   }
 
+  let { minify } = opt;
   if ((minify === undefined) || (minify === true)) {
     minify = EX.defaultMinifier;
   }
@@ -72,9 +74,9 @@ EX = function esbrowserify(opt) {
     fail('Unsupported target platform: ' + plat);
   }(opt.targetPlatform));
 
-  pr = Promise.resolve();
+  let pr = Promise.resolve();
 
-  if (fileBaseName(srcAbs) === 'package.json') {
+  if (pathLib.basename(srcAbs) === 'package.json') {
     pr = pr.then(fsPr.readFile.bind(null, srcAbs)).then(JSON.parse);
     pr = pr.then(function addDeps(pkgManif) {
       function addOneDep(dep) { brOpt.require.push(dep); }
@@ -104,8 +106,8 @@ EX = function esbrowserify(opt) {
     which may be a security and/or privacy concern. */
 
   ifArg(opt.saveAs, function maybeSave(saveAs) {
-    saveAs = resolvePath(srcAbs, '..', saveAs);
-    pr = pr.then(EX.saveBundleAs.bind(null, dbgLv, saveAs));
+    const destAbs = pathLib.resolve(srcAbs, '..', saveAs);
+    pr = pr.then(EX.saveBundleAs.bind(null, dbgLv, destAbs));
     pr = pr.then(opt.onSaved);
   });
 
@@ -115,14 +117,14 @@ EX = function esbrowserify(opt) {
 };
 
 
-EX.pkgName = require('./package.json').name;
+EX.pkgName = pkgMeta.name;
 EX.esbrDir = relPath('.');
 EX.stubsDir = relPath('./fx/stubs');
 
 function pathInsideDir(path, dir) {
   if (!path) { fail('pathInsideDir: no path!'); }
   if (!dir) { fail('pathInsideDir: no dir!'); }
-  return (resolvePath(path) + '/').startsWith(dir + '/');
+  return (pathLib.resolve(path) + '/').startsWith(dir + '/');
 }
 
 
@@ -134,15 +136,17 @@ EX.defaultBabelifyPresets = [
 EX.defaultMinifier = ['uglifyify', { global: true }];
 
 
-EX.defaultEnvifyVars = (function () {
-  var v = {}, usc = '_';
+EX.defaultEnvifyVars = (function defaultEnvifyVars() {
+  const v = {};
+  const usc = '_';
   v[usc] = 'purge';
   return v;
 }());
 
 
 EX.defaultAliasifyOpt = (function decideDefaultAliasifyOpt() {
-  var ali = {}, rpl = {};
+  const ali = {};
+  const rpl = {};
   return { aliases: ali, replacements: rpl, verbose: false };
 }());
 
@@ -157,7 +161,7 @@ EX.resolveTransform = function reso(x) {
 
 
 EX.promisingBrowserify = promisify(function startBundling(brOpt, opt, next) {
-  var brfy = browserify(jsonDeepCopy(brOpt)); /*
+  const brfy = browserify(jsonDeepCopy(brOpt)); /*
     Deep-copy because browserify seems (@2023-04-15) to modify the config
     inplace in a way that creates loops. */
   brfy.on('file', function warnSelfRequire(absPath, id) {
@@ -186,7 +190,7 @@ EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
     console.info('Write %s bytes to: %s', code.length, destPath);
   }
   if (!code) { fail('Empty bundle!'); }
-  var pr = fsPr.writeFile(destPath, code, { encoding: 'UTF-8' });
+  let pr = fsPr.writeFile(destPath, code, { encoding: 'UTF-8' });
   if (dbgLv >= 1) { pr = pr.then(logDone); }
   return pr;
 };
@@ -219,4 +223,4 @@ EX.discardSourceMap = function discardSourceMap(code) {
 
 
 
-module.exports = EX;
+export default EX;
