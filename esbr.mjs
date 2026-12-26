@@ -1,5 +1,6 @@
 ﻿import fsPr from 'fs/promises';
 import pathLib from 'path';
+import { createRequire } from 'node:module';
 
 import absDir from 'absdir';
 import browserify from 'browserify';
@@ -12,8 +13,14 @@ import splitOnce from 'split-string-or-buffer-once-pmb';
 import pkgMeta from './package.json' with { type: 'json' };
 
 
-const relPath = absDir('import.meta', '.'); // :TODO:
-const require = null; // :TODO:
+const relPath = absDir(import.meta, '.');
+
+
+const resolveModulePath = createRequire(import.meta.url).resolve; /*
+  We could use import.meta.resolve and transform the resulting file:// URLs
+  back to paths, but the MJS resolver rules also differ from traditional CJS
+  resolver rules in aspects like filename extension guessing and which global
+  module directories to search. Thus, for compatibility, we createRequire. */
 
 
 function fail(why) { throw new Error(why); }
@@ -27,7 +34,7 @@ const EX = function esbrowserify(opt) {
   if (dbgLv >= 1) { console.info('Gonna esbrowserify: %s', srcAbs); }
 
   const babOpt = {
-    presets: EX.defaultBabelifyPresets.map(require.resolve),
+    presets: EX.defaultBabelifyPresets.map(resolveModulePath),
   };
   let brOpt = mergeOpt({
     sourceType: 'module',
@@ -151,7 +158,7 @@ EX.defaultAliasifyOpt = (function decideDefaultAliasifyOpt() {
 
 
 EX.resolveTransform = function reso(x) {
-  if (isStr(x)) { return require.resolve(x); }
+  if (isStr(x)) { return resolveModulePath(x); }
   if (Array.isArray(x) && (x.length >= 1)) {
     return [reso(x[0])].concat(x.slice(1));
   }
