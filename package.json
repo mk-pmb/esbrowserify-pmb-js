@@ -1,5 +1,5 @@
 { "name": "esbrowserify-pmb",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Easily browserify ES modules. Think esmod-pmb/nodemjs but for browserify.",
   "keywords": ["browserify", "esm"],
 
@@ -36,17 +36,16 @@
     "is-string": "^1.0.7",
     "lodash.mapvalues": "^4.6.0",
     "merge-options": "^3.0.4",
-    "nofs": "^0.12.3",
     "pify": "^5.0.0",
     "split-string-or-buffer-once-pmb": "^1.0.2",
     "uglifyify": "^5.0.2"
   },
   "devDependencies": {
-    "eslint-config-nodejs-pmb": "^0.3.14",
+    "eslint-config-nodejs-pmb": "^0.3.22",
     "eslint-plugin-json-light-pmb": "^1.0.7",
-    "eslint-plugin-n": "^17.16.2"
+    "eslint-plugin-n": "^18.6.0"
   },
 
 
-  "engines": { "npm": ">=7.0.0", "node": ">=16.0.0" }
+  "engines": { "npm": ">=7.0.0", "node": ">=24.0.0" }
 }

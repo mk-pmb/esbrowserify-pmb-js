@@ -9,7 +9,7 @@ var EX,
   isStr = require('is-string'),
   loMapValues = require('lodash.mapvalues'),
   mergeOpt = require('merge-options'),
-  promisedFs = require('nofs'),
+  fsPr = require('fs/promises'),
   promisify = require('pify'),
   relPath = require('absdir')(module, '.'),
   resolvePath = require('path').resolve,
@@ -75,7 +75,7 @@ EX = function esbrowserify(opt) {
   pr = Promise.resolve();
 
   if (fileBaseName(srcAbs) === 'package.json') {
-    pr = pr.then(promisedFs.readFile.bind(null, srcAbs)).then(JSON.parse);
+    pr = pr.then(fsPr.readFile.bind(null, srcAbs)).then(JSON.parse);
     pr = pr.then(function addDeps(pkgManif) {
       function addOneDep(dep) { brOpt.require.push(dep); }
       Object.keys(pkgManif.dependencies || false).sort().forEach(addOneDep);
@@ -186,7 +186,7 @@ EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
     console.info('Write %s bytes to: %s', code.length, destPath);
   }
   if (!code) { fail('Empty bundle!'); }
-  var pr = promisedFs.writeFile(destPath, code, { encoding: 'UTF-8' });
+  var pr = fsPr.writeFile(destPath, code, { encoding: 'UTF-8' });
   if (dbgLv >= 1) { pr = pr.then(logDone); }
   return pr;
 };
