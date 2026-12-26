@@ -16,7 +16,8 @@
 
   "private": false, "license": "ISC",
 
-  "main": "esbr.js",
+  "main": "default.cjs",
+  "module": "esbr.mjs",
   "scripts": { "test": "nodejs test/all.js" },
   "directories": { "test": "test" },
   "eslintConfig": { "extends": "nodejs-pmb" },

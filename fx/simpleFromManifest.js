@@ -5,7 +5,7 @@ const pathLib = require('path');
 
 const mergeOpt = require('merge-options');
 
-const esbr = require('../esbr.js');
+const esbr = require('../default.cjs');
 
 const EX = function simpleFromManifest(rqr, userOpt) {
   let upPath = '';
