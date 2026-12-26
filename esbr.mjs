@@ -26,6 +26,14 @@ const resolveModulePath = createRequire(import.meta.url).resolve; /*
 function fail(why) { throw new Error(why); }
 function ifArg(x, f) { return x && f(x); }
 function jsonDeepCopy(orig) { return JSON.parse(JSON.stringify(orig)); }
+function logDone() { console.info('Done.'); }
+
+
+function pathInsideDir(path, dir) {
+  if (!path) { fail('pathInsideDir: no path!'); }
+  if (!dir) { fail('pathInsideDir: no dir!'); }
+  return (pathLib.resolve(path) + '/').startsWith(dir + '/');
+}
 
 
 const EX = function esbrowserify(opt) {
@@ -127,13 +135,6 @@ EX.pkgName = pkgMeta.name;
 EX.esbrDir = relPath('.');
 EX.stubsDir = relPath('./fx/stubs');
 
-function pathInsideDir(path, dir) {
-  if (!path) { fail('pathInsideDir: no path!'); }
-  if (!dir) { fail('pathInsideDir: no dir!'); }
-  return (pathLib.resolve(path) + '/').startsWith(dir + '/');
-}
-
-
 EX.defaultBabelifyPresets = [
   '@babel/preset-env',
 ];
@@ -188,8 +189,6 @@ EX.promisingBrowserify = promisify(function startBundling(brOpt, opt, next) {
   });
 });
 
-
-function logDone() { console.info('Done.'); }
 
 EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
   if (dbgLv >= 1) {
