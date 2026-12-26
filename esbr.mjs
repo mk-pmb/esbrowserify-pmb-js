@@ -131,79 +131,80 @@ const EX = function esbrowserify(opt) {
 };
 
 
-EX.pkgName = pkgMeta.name;
-EX.esbrDir = relPath('.');
-EX.stubsDir = relPath('./fx/stubs');
+(function temporaryIifeToJustifyIndent() {
+  EX.pkgName = pkgMeta.name;
+  EX.esbrDir = relPath('.');
+  EX.stubsDir = relPath('./fx/stubs');
 
-EX.defaultBabelifyPresets = [
-  '@babel/preset-env',
-];
-
-
-EX.defaultMinifier = ['uglifyify', { global: true }];
+  EX.defaultBabelifyPresets = [
+    '@babel/preset-env',
+  ];
 
 
-EX.defaultEnvifyVars = (function defaultEnvifyVars() {
-  const v = {};
-  const usc = '_';
-  v[usc] = 'purge';
-  return v;
-}());
+  EX.defaultMinifier = ['uglifyify', { global: true }];
 
 
-EX.defaultAliasifyOpt = (function decideDefaultAliasifyOpt() {
-  const ali = {};
-  const rpl = {};
-  return { aliases: ali, replacements: rpl, verbose: false };
-}());
+  EX.defaultEnvifyVars = (function defaultEnvifyVars() {
+    const v = {};
+    const usc = '_';
+    v[usc] = 'purge';
+    return v;
+  }());
 
 
-EX.resolveTransform = function reso(x) {
-  if (isStr(x)) { return resolveModulePath(x); }
-  if (Array.isArray(x) && (x.length >= 1)) {
-    return [reso(x[0])].concat(x.slice(1));
-  }
-  return x;
-};
+  EX.defaultAliasifyOpt = (function decideDefaultAliasifyOpt() {
+    const ali = {};
+    const rpl = {};
+    return { aliases: ali, replacements: rpl, verbose: false };
+  }());
 
 
-EX.promisingBrowserify = promisify(function startBundling(brOpt, opt, next) {
-  const brfy = browserify(jsonDeepCopy(brOpt)); /*
-    Deep-copy because browserify seems (@2023-04-15) to modify the config
-    inplace in a way that creates loops. */
-  brfy.on('file', function warnSelfRequire(absPath, id) {
-    // Allow require-ing our stubs, assuming they will be dealt with later:
-    if (pathInsideDir(absPath, EX.stubsDir)) { return; }
-    // Disallow require-ing anything else from esbr because that would
-    // probably be an accident:
-    if (pathInsideDir(absPath, EX.esbrDir)) {
-      fail('Source is trying to require ' + absPath + ' as ' + id);
+  EX.resolveTransform = function reso(x) {
+    if (isStr(x)) { return resolveModulePath(x); }
+    if (Array.isArray(x) && (x.length >= 1)) {
+      return [reso(x[0])].concat(x.slice(1));
     }
-    // Require for anything outside esbr: Not our problem.
+    return x;
+  };
+
+
+  EX.promisingBrowserify = promisify(function startBundling(brOpt, opt, next) {
+    const brfy = browserify(jsonDeepCopy(brOpt)); /*
+      Deep-copy because browserify seems (@2023-04-15) to modify the config
+      inplace in a way that creates loops. */
+    brfy.on('file', function warnSelfRequire(absPath, id) {
+      // Allow require-ing our stubs, assuming they will be dealt with later:
+      if (pathInsideDir(absPath, EX.stubsDir)) { return; }
+      // Disallow require-ing anything else from esbr because that would
+      // probably be an accident:
+      if (pathInsideDir(absPath, EX.esbrDir)) {
+        fail('Source is trying to require ' + absPath + ' as ' + id);
+      }
+      // Require for anything outside esbr: Not our problem.
+    });
+    loMapValues(opt.on || {}, function install(f, ev) { brfy.on(ev, f); });
+    brfy.bundle(function unmute(err, data) {
+      /* Browserify seems to silently discard any errors from this callback,
+        so let's use setImmediate to break free: */
+      setImmediate(function uncaught() { return next(err, data); });
+    });
   });
-  loMapValues(opt.on || {}, function install(f, ev) { brfy.on(ev, f); });
-  brfy.bundle(function unmute(err, data) {
-    /* Browserify seems to silently discard any errors from this callback,
-      so let's use setImmediate to break free: */
-    setImmediate(function uncaught() { return next(err, data); });
-  });
-});
 
 
-EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
-  if (dbgLv >= 1) {
-    console.info('Write %s bytes to: %s', code.length, destPath);
-  }
-  if (!code) { fail('Empty bundle!'); }
-  let pr = fsPr.writeFile(destPath, code, { encoding: 'UTF-8' });
-  if (dbgLv >= 1) { pr = pr.then(logDone); }
-  return pr;
-};
+  EX.saveBundleAs = function saveBundleAs(dbgLv, destPath, code) {
+    if (dbgLv >= 1) {
+      console.info('Write %s bytes to: %s', code.length, destPath);
+    }
+    if (!code) { fail('Empty bundle!'); }
+    let pr = fsPr.writeFile(destPath, code, { encoding: 'UTF-8' });
+    if (dbgLv >= 1) { pr = pr.then(logDone); }
+    return pr;
+  };
 
 
-EX.discardSourceMap = function discardSourceMap(code) {
-  return splitOnce.last('\n//# sourceMappingURL=data:', code)[0];
-};
+  EX.discardSourceMap = function discardSourceMap(code) {
+    return splitOnce.last('\n//# sourceMappingURL=data:', code)[0];
+  };
 
 
 
@@ -220,10 +221,7 @@ EX.discardSourceMap = function discardSourceMap(code) {
 
 
 
-
-
-
-
+}());
 
 
 
