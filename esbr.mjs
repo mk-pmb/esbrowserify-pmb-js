@@ -1,20 +1,19 @@
-﻿'use strict';
+﻿import fsPr from 'fs/promises';
+import pathLib from 'path';
 
-const fsPr = require('fs/promises');
-const pathLib = require('path');
+import absDir from 'absdir';
+import browserify from 'browserify';
+import isStr from 'is-string';
+import loMapValues from 'lodash.mapvalues';
+import mergeOpt from 'merge-options';
+import promisify from 'pify';
+import splitOnce from 'split-string-or-buffer-once-pmb';
 
-const absDir = require('absdir');
-const browserify = require('browserify');
-const isStr = require('is-string');
-const loMapValues = require('lodash.mapvalues');
-const mergeOpt = require('merge-options');
-const promisify = require('pify');
-const splitOnce = require('split-string-or-buffer-once-pmb');
-
-const pkgMeta = require('./package.json');
+import pkgMeta from './package.json' with { type: 'json' };
 
 
 const relPath = absDir('import.meta', '.'); // :TODO:
+const require = null; // :TODO:
 
 
 function fail(why) { throw new Error(why); }
