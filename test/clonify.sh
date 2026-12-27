@@ -19,8 +19,12 @@ function clonify_cli_init () {
   echo -n D: 'Verify package meta data: '
   jq --raw-output --compact-output '[.name, .version]' -- "$PKJS"
   cd -- "$TESTCASE_DIR"
+
   export ESBR_SFM="$ESBR_DIR/fx/simpleFromManifest.js"
-  nodejs -e "require(process.env.ESBR_SFM)(require, { saveDir: '' })"
+  echo "require(process.env.ESBR_SFM)(require, {
+    saveDir: '',
+    minify: true,
+    })" | nodejs -
   local OUTF="$TESTCASE_NAME".static.js
   [ -f "$OUTF" ] && [ -s "$OUTF" ]
 }
