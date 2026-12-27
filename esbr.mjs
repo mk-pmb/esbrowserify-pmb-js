@@ -32,6 +32,7 @@ function logDone() { console.info('Done.'); }
 function pathInsideDir(path, dir) {
   if (!path) { fail('pathInsideDir: no path!'); }
   if (!dir) { fail('pathInsideDir: no dir!'); }
+  if (Array.isArray(dir)) { return dir.some(d => pathInsideDir(path, d)); }
   return (pathLib.resolve(path) + '/').startsWith(dir + '/');
 }
 
@@ -134,7 +135,13 @@ const EX = function esbrowserify(opt) {
 Object.assign(EX, {
   pkgName: pkgMeta.name,
   esbrDir: relPath('.'),
-  stubsDir: relPath('./fx/stubs'),
+
+
+  safeSubdirs: [
+    'fx/stubs',
+    'tmp.testcases',
+  ].map(sub => relPath('./' + sub)),
+
 
   defaultBabelifyPresets: [
     '@babel/preset-env',
@@ -174,7 +181,7 @@ Object.assign(EX, {
       inplace in a way that creates loops. */
     brfy.on('file', function warnSelfRequire(absPath, id) {
       // Allow require-ing our stubs, assuming they will be dealt with later:
-      if (pathInsideDir(absPath, EX.stubsDir)) { return; }
+      if (pathInsideDir(absPath, EX.safeSubdirs)) { return; }
       // Disallow require-ing anything else from esbr because that would
       // probably be an accident:
       if (pathInsideDir(absPath, EX.esbrDir)) {

@@ -8,9 +8,11 @@ function all_tests () {
   trap 'echo T: "Failed at $BASH_SOURCE line $LINENO: $BASH_COMMAND" >&2' ERR
   local SELFPATH="$(readlink -m -- "$BASH_SOURCE"/..)"
   cd -- "$SELFPATH" || return $?
-
   ( cd .. && elp )
-  echo E: 'No real tests yet.' >&2; return 4
+
+  ./clonify.sh p-tape 'mk-pmb/#@experimental'
+
+  echo; echo D: 'All tests passed.'
 }
 
 
